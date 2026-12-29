@@ -1,0 +1,61 @@
+# mail-assistant configuration (example)
+# Copy this file to config.toml and fill in your own settings:
+#     cp config.example.toml config.toml
+# All LLM processing happens locally: llama.cpp on the Adreno GPU and
+# GenieX on the Hexagon NPU. Nothing leaves your machine except IMAP traffic
+# to your mail provider and model downloads.
+
+[llm]
+timeout_seconds = 240
+
+[llm.translate]
+# Hy-MT2 on the Hexagon NPU, reached through this app's gateway on :8080.
+url = "http://127.0.0.1:8080"
+model = "NPU/Hy-MT2-1.8B:Q4_0"
+max_body_chars = 4000
+temperature = 0.0
+top_p = 0.6
+top_k = 20
+repetition_penalty = 1.05
+max_tokens = 1800
+
+[llm.extract]
+# GenieX on the Hexagon NPU (llmnpu/scripts/serve_npu.bat)
+url = "http://localhost:18181"
+model = "NPU/Qwen3-8B:W4A16"
+max_body_chars = 4000
+
+[llm.verify]
+url = "http://localhost:18181"
+model = "NPU/Qwen3-8B:W4A16"
+
+[digest]
+# Optional legacy mail-digest output path (not used by the dashboard).
+output_path = "digest.html"
+max_body_chars = 6000
+hours_back_default = 26
+
+[state]
+# Optional legacy mail-digest state file (not used by the dashboard).
+file = "state.json"
+
+[imap]
+# Your IMAP mailbox. The password is NOT stored here; it lives in
+# password_file (chmod 600). Relative paths are resolved against this file.
+host = "imap.example.com"
+port = 993
+ssl = true
+# Verify the server certificate and hostname. Keep true; set false only for
+# an old server that cannot provide a valid certificate.
+tls_verify = true
+username = "you@example.com"
+# Address(es) that identify your own mail. Defaults to username when unset.
+me = "you@example.com"
+my_names = ["Your Name"]
+password_file = "imap.secret"
+folders = ["INBOX"]
+
+[detection]
+# Source-language detection for translation (CZ / PL / EN).
+threshold = 0.35
+margin = 1.4

@@ -1,0 +1,50 @@
+# secrets & personal configuration (never commit)
+mail-assistant/config.toml
+mail-assistant/imap.secret
+config/opencode.jsonc
+*.pem
+*.key
+id_*
+*.pub
+token*
+.env
+.webui_secret_key
+mail-assistant/outlook_extract/archive_backup.jsonl
+
+# live mail data / runtime state
+mail-assistant/mailstore.db
+mail-assistant/mailstore.db-*
+mail-assistant/run/
+run/
+logs/
+*.db
+*.sqlite
+*.log
+*.jsonl
+
+# heavy local artifacts
+models/
+geniex/
+llama.cpp/
+pkg-opencl/
+downloads/
+*.gguf
+*.exe
+*.dll
+*.so
+panel-rs/target/
+
+# generated / local-only outputs
+benchmarks/
+STATUS.md
+TODO.md
+mail-assistant/outlook_extract/archive_backup.jsonl
+*.png
+!docs/panel-dashboard.png
+!mail-assistant/static/*.png
+.playwright-mcp/
+.claude/
+__pycache__/
+*.pyc
+venv/
+.venv/

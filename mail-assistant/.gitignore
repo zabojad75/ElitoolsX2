@@ -1,0 +1,21 @@
+# live data & secrets
+config.toml
+mailstore.db
+imap.secret
+mailstore.db-journal
+mailstore.db-wal
+mailstore.db-shm
+# Full archived mail bodies: private data, never commit
+outlook_extract/archive_backup.jsonl
+
+# logs & runtime
+*.log
+run/
+
+# python
+__pycache__/
+*.pyc
+
+# debug artifacts
+*.png
+.playwright-mcp/
