@@ -13,7 +13,7 @@ so any claim can be re-checked.
 
 ## Setup
 
-This folder lives inside the `llmnpu-repo` project; see the top-level
+This folder lives inside the `ElitoolsX2` project; see the top-level
 [README](../README.md) for the full stack (WSL, GPU/NPU servers, panel).
 
 ```bash

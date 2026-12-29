@@ -1,8 +1,8 @@
-# llmnpu — local AI stack for Snapdragon X + Mail Assistant
+# ElitoolsX2 — integrated local AI tools for Snapdragon X2 Elite
 
-**Run a 30B-class coding model entirely on your Snapdragon X-series laptop — no
-cloud — plus an optional local Mail Assistant that reads and triages your
-mailbox with the same GPU/NPU models.**
+**Integrated tools for Snapdragon X2 Elite to run LLMs on CPU, GPU and NPU
+together — with optional voice control and an email assistant. Use your laptop
+fully locally, even without internet.**
 
 A complete local AI stack for **Windows 11 ARM64 on Snapdragon X / X Elite / X2
 Elite** (Adreno GPU + Hexagon NPU), controlled from one web panel:
@@ -76,14 +76,14 @@ headroom:
 
 ## Quickstart (core stack)
 
-The repository is named `llmnpu-repo`, but the scripts expect it at
+The repository is named `ElitoolsX2`, but the scripts expect it at
 `%USERPROFILE%\llmnpu` (Windows) and `~/llmnpu` (WSL). Cloning into `llmnpu` is
 the easiest path; all scripts also accept `LLMNPU_ROOT` / `LLMNPU_WIN_ROOT` if
 you use another location.
 
 ```bat
 REM 1. clone into your user folder as "llmnpu"
-git clone https://github.com/zabojad75/llmnpu-repo %USERPROFILE%\llmnpu
+git clone https://github.com/zabojad75/ElitoolsX2 %USERPROFILE%\llmnpu
 cd %USERPROFILE%\llmnpu
 
 REM 2. one-time WSL setup (venv + Open WebUI + panel deps; copies the repo into WSL)

@@ -29,7 +29,7 @@ working, but the scripts' gateway logic still functions (it's derived at runtime
 ## 2. Clone the repo
 
 ```bat
-git clone https://github.com/zabojad75/llmnpu-repo %USERPROFILE%\llmnpu
+git clone https://github.com/zabojad75/ElitoolsX2 %USERPROFILE%\llmnpu
 ```
 
 Copy it into WSL and run the WSL-side setup (creates venv, installs Open WebUI
