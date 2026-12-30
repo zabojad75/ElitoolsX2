@@ -166,11 +166,14 @@ cd ~/llmnpu/mail-assistant
 cp config.example.toml config.toml      # set IMAP host, username, me
 printf '%s\n' 'YOUR_IMAP_PASSWORD' > imap.secret
 chmod 600 imap.secret
-bash mailctl.sh start                   # gateway :8080 + dashboard :8090
+(cd rust && cargo build --release)      # Rust runtime (or let mailctl.sh auto-build)
+bash mailctl.sh start                   # Rust gateway :8080 + dashboard :8090
 ```
 
 Open `http://localhost:8090`, click **Update mail** and configure the judge
-model in the panel (or leave it off for basic ingest/search). Details,
+model in the panel (or leave it off for basic ingest/search). The Rust runtime
+is in `mail-assistant/rust/`; the original Python implementation is kept as a
+rollback (`./mailctl.sh stop && ./mailctl-python.sh start`). Details,
 architecture and troubleshooting are in
 [`mail-assistant/README.md`](../mail-assistant/README.md).
 

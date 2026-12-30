@@ -1,8 +1,11 @@
 #!/bin/bash
-# mail-assistant manual control: dashboard (:8090) + LLM gateway (:8080).
+# mail-assistant manual control (Rust): dashboard (:8090) + LLM gateway (:8080).
 #
 # Nothing here starts at boot. Run it yourself, or let llmnpu's
 # start_panel.sh call `start` when you launch the panel.
+#
+# Python remains available as a rollback backup:
+#   ./mailctl.sh stop && ./mailctl-python.sh start
 #
 #   ./mailctl.sh start|stop|restart|status
 set -u
@@ -10,21 +13,22 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$ROOT/$(basename "${BASH_SOURCE[0]}")"
 RUN="$ROOT/run"
+BIN="$ROOT/rust/target/release/mail-assistant"
 mkdir -p "$RUN"
 
 SERVICES="gateway server"
 
 port_of()   { case "$1" in gateway) echo 8080 ;; server) echo 8090 ;; esac; }
 
-# PIDs of this project's <name>.py, whether started by this script or by hand.
-# Matches only processes whose cwd is this directory or whose command line
-# points at this directory, so other projects' server.py/gateway.py are safe.
+# PIDs of this project's Rust `mail-assistant <name>` process, whether started
+# by this script or by hand. Matches the subcommand and either this working
+# directory or this project's binary path, so other projects are untouched.
 find_pids() {
     local name=$1 pid cwd cmd
-    for pid in $(pgrep -f "python3? .*${name}\.py" 2>/dev/null); do
+    for pid in $(pgrep -f "mail-assistant ${name}" 2>/dev/null); do
         cwd=$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)
         cmd=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)
-        if [ "$cwd" = "$ROOT" ] || [[ "$cmd" == *"$ROOT/${name}.py"* ]]; then
+        if [[ "$cmd" == *"mail-assistant ${name}"* ]] && { [ "$cwd" = "$ROOT" ] || [[ "$cmd" == *"$ROOT"* ]]; }; then
             echo "$pid"
         fi
     done
@@ -46,7 +50,11 @@ start_one() {
         echo "  $name : already running (pid $pid, :$port)"
         return 0
     fi
-    ( cd "$ROOT" && setsid nohup python3 "${name}.py" >> "$ROOT/${name}.log" 2>&1 < /dev/null & )
+    if [ ! -x "$BIN" ]; then
+        echo "  $name : FAILED — Rust binary missing at $BIN (run: cd rust && cargo build --release; need Cargo/Rust)" >&2
+        return 1
+    fi
+    ( cd "$ROOT" && setsid nohup "$BIN" "$name" >> "$ROOT/${name}.log" 2>&1 < /dev/null & )
     for _ in $(seq 1 40); do
         if is_up "$name"; then
             pid=$(find_pids "$name" | head -n1)
@@ -97,7 +105,12 @@ status_one() {
 cmd="${1:-status}"
 case "$cmd" in
     start)
-        echo "mail-assistant: starting dashboard + gateway"
+        "$ROOT/mailctl-python.sh" stop >/dev/null 2>&1 || true
+        if [ ! -x "$BIN" ] && command -v cargo >/dev/null 2>&1; then
+            echo "mail-assistant: Rust binary missing; building release..."
+            (cd "$ROOT/rust" && cargo build --release) >> "$ROOT/build.log" 2>&1 || true
+        fi
+        echo "mail-assistant: starting dashboard + gateway (Rust)"
         rc=0
         for s in $SERVICES; do start_one "$s" || rc=1; done
         exit "$rc"

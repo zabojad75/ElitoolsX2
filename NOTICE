@@ -37,3 +37,11 @@ Python packages or external services are required beyond those already listed
 above. The optional Outlook cache inspection tools under
 `mail-assistant/outlook_extract/` are provided as-is for use on your own
 mailbox snapshot.
+
+
+## Rust Mail Assistant crates
+
+The Rust Mail Assistant in `mail-assistant/rust/` uses crates from crates.io
+(including tokio, axum, reqwest, rusqlite, imap, mailparse, rustls, serde and
+toml) under their respective open-source licenses; the exact versions are in
+`mail-assistant/rust/Cargo.lock`.

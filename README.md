@@ -16,9 +16,9 @@ Elite** (Adreno GPU + Hexagon NPU), controlled from one web panel:
   switch models, download GGUFs, quantize, pull NPU models, live logs and jobs
 - **Gateway** (`:8080`): one OpenAI-compatible door with NPU-first routing,
   GPU queueing and a job ledger
-- **Mail Assistant** (optional, `mail-assistant/`): IMAP ingest into local
-  SQLite, local-model judging / action items / summaries / CZ-PL-EN translation,
-  and a single-page dashboard
+- **Mail Assistant** (optional, `mail-assistant/`): **Rust** runtime (Python
+  rollback provided) with IMAP ingest into local SQLite, local-model judging /
+  action items / summaries / CZ-PL-EN translation, and a single-page dashboard
 - **opencode integration** (optional): terminal coding agent on local GPU models
 
 ```
@@ -120,8 +120,12 @@ cd ~/llmnpu/mail-assistant
 cp config.example.toml config.toml      # edit IMAP host, username, me
 printf '%s\n' 'YOUR_IMAP_PASSWORD' > imap.secret
 chmod 600 imap.secret
-bash mailctl.sh start                   # gateway :8080 + dashboard :8090
+(cd rust && cargo build --release)     # optional: mailctl.sh auto-builds if Cargo is present
+bash mailctl.sh start                   # Rust gateway :8080 + dashboard :8090
 ```
+
+The Python implementation is kept as a rollback backup
+(`./mailctl.sh stop && ./mailctl-python.sh start`).
 
 Open **http://localhost:8090** and click **Update mail** to ingest and judge
 new mail. `scripts/start_panel.sh` starts `mail-assistant/mailctl.sh`
@@ -196,6 +200,7 @@ this machine; nothing is sent to a cloud service.
 ├── panel/                 Python fallback panel
 ├── panel-rs/              Rust panel workspace (production)
 ├── mail-assistant/        Mail Assistant app (optional)
+│   ├── rust/              production Rust runtime (gateway, server, ingest, judge, ...)
 │   ├── config.example.toml
 │   ├── tests/             offline stdlib regression suite
 │   └── outlook_extract/   optional Outlook cache inspection tools

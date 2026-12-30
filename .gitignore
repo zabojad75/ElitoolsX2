@@ -33,6 +33,8 @@ downloads/
 *.dll
 *.so
 panel-rs/target/
+mail-assistant/rust/target/
+mail-assistant/backup/
 
 # generated / local-only outputs
 benchmarks/

@@ -37,10 +37,12 @@
   requests by model name, enforces the NPU 4K window and GPU queueing, and
   records jobs in `~/llmnpu/run/`. Started together with the mail dashboard by
   `mail-assistant/mailctl.sh` (also called from `start_panel.sh`).
-- **Mail Assistant**: `mail-assistant/` — IMAP ingest into local SQLite
-  (`mailstore.db`), local-model judging/summaries/action items/translation and
-  a dashboard on `127.0.0.1:8090`. It is optional: the core stack works without
-  configuring a mailbox; see `mail-assistant/README.md`.
+- **Mail Assistant**: `mail-assistant/` — production runtime is the Rust
+  implementation in `mail-assistant/rust/` (Python modules kept as rollback).
+  It provides IMAP ingest into local SQLite (`mailstore.db`), local-model
+  judging/summaries/action items/translation and a dashboard on
+  `127.0.0.1:8090`. It is optional: the core stack works without configuring a
+  mailbox; see `mail-assistant/README.md`.
 
 ## Why a proxy at all?
 
@@ -173,7 +175,8 @@ WSL with `scripts\windows\restrict_lan.ps1` (see SETUP).
 
 ## Mail Assistant routing (summary)
 
-`mail-assistant` talks to the gateway on `:8080` for all model calls:
+`mail-assistant` (Rust production build in `mail-assistant/rust/`, Python
+rollback in `mail-assistant/`) talks to the gateway on `:8080` for all model calls:
 
 | Purpose | Model / lane |
 |---|---|

@@ -153,8 +153,12 @@ curl -L --fail -C - --retry 60 --retry-all-errors -o \
 cd ~/llmnpu/mail-assistant
 cp config.example.toml config.toml     # fill IMAP host / username / me
 printf '%s\n' 'YOUR_IMAP_PASSWORD' > imap.secret && chmod 600 imap.secret
-bash mailctl.sh start                  # gateway :8080 + dashboard :8090
+(cd rust && cargo build --release)     # Rust runtime (mailctl.sh auto-builds if Cargo is present)
+bash mailctl.sh start                  # Rust gateway :8080 + dashboard :8090
 ```
+
+The Python runtime remains available as a rollback: `./mailctl.sh stop &&
+./mailctl-python.sh start`.
 
 - Dashboard: `http://localhost:8090` — click **Update mail** to ingest/judge.
 - `scripts/start_panel.sh` starts `mail-assistant/mailctl.sh` automatically

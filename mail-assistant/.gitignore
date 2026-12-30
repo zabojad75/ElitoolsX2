@@ -19,3 +19,7 @@ __pycache__/
 # debug artifacts
 *.png
 .playwright-mcp/
+
+# Rust build output and local pre-cutover backups
+rust/target/
+backup/

@@ -11,6 +11,11 @@ Built on 2026-11-09 from an existing `mail-digest` pipeline project; this
 document describes the complete system as built, with verification commands
 so any claim can be re-checked.
 
+> **Runtime:** the production implementation is now the **Rust** build in
+> `rust/` (same ports, SQLite schema, config and dashboard API). The Python
+> modules in this folder are kept as a rollback backup and are started with
+> `mailctl-python.sh`; see `rust/README.md`.
+
 ## Setup
 
 This folder lives inside the `ElitoolsX2` project; see the top-level
@@ -21,8 +26,12 @@ cd mail-assistant
 cp config.example.toml config.toml      # edit IMAP host / username / me
 printf '%s\n' 'YOUR_IMAP_PASSWORD' > imap.secret
 chmod 600 imap.secret
-bash mailctl.sh start                  # gateway :8080 + dashboard :8090
+bash mailctl.sh start                  # Rust gateway :8080 + dashboard :8090
 ```
+
+`mailctl.sh` builds the release binary automatically if Cargo/Rust is available,
+or build it explicitly with `(cd rust && cargo build --release)`. To roll back
+to the Python runtime: `./mailctl.sh stop && ./mailctl-python.sh start`.
 
 All scripts resolve their own paths from this directory, so the checkout can
 live anywhere (`~/llmnpu/mail-assistant` is the default expected by
@@ -55,6 +64,9 @@ database, logs and runtime state are local-only and ignored by git.
 
 | File | Purpose | Status |
 |---|---|---|
+| `rust/` | **production Rust implementation** (`gateway`, `server`, `ingest`, `judge`, `todos`, `summaries`, backfills) | working |
+| `mailctl.sh` | control script for the Rust gateway + dashboard | working |
+| `mailctl-python.sh` | rollback control script for the Python implementation | backup |
 | `server.py` | stdlib HTTP server: `/api/kpis`, `/api/todos`, `/api/proposals`, `/api/task_done`, `/api/task_flag`, `/api/proposal_remove`, `/api/translate`, `/api/attachment`, serves `static/` on :8090 | working |
 | `gateway.py` | OpenAI-compatible reverse proxy on :8080, routes by model name to backends | working |
 | `schema.py` | creates `messages`, `classify`, `attachments`, `translations` tables in SQLite | working |
